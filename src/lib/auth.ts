@@ -2,9 +2,9 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
-import { authConfig, dashboardRoutes, requireRole } from "@/lib/auth.config";
+import { ADMIN_ROLES, authConfig, dashboardRoutes, requireRole } from "@/lib/auth.config";
 
-export { dashboardRoutes, requireRole };
+export { ADMIN_ROLES, dashboardRoutes, requireRole };
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,

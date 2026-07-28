@@ -11,7 +11,7 @@ import {
 } from "@/lib/certificates/issue-certificate";
 import type { Prisma, CertificateStatus, Role } from "@prisma/client";
 
-const ADMIN_ROLES: Role[] = ["ADMIN", "SCHOOL_ADMIN"];
+const ADMIN_ROLES: Role[] = ["ADMIN", "SCHOOL_ADMIN", "SUPER_ADMIN"];
 
 function assertAdmin(sessionUser: { role: Role } | undefined) {
   if (!sessionUser || !requireRole(sessionUser.role, ADMIN_ROLES)) {

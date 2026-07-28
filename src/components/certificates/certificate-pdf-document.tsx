@@ -13,6 +13,7 @@ import {
 } from "@react-pdf/renderer";
 import { getCertificateTemplateCopy } from "@/lib/certificates/copy";
 import type { AppLocale } from "@/lib/locale";
+import { QA_TEST_CERTIFICATE_LABEL } from "@/lib/qa/constants";
 
 export type CertificatePdfDocumentProps = {
   holderName: string;
@@ -29,6 +30,8 @@ export type CertificatePdfDocumentProps = {
   verificationUrl: string;
   qrCodeDataUrl: string;
   locale?: AppLocale;
+  /** Marks the PDF as a Launch QA Mode test certificate. */
+  testCertificate?: boolean;
 };
 
 function formatDate(date?: string | Date | null): string {
@@ -144,6 +147,7 @@ export function CertificatePdfDocument({
   code,
   verificationUrl,
   qrCodeDataUrl,
+  testCertificate = false,
 }: CertificatePdfDocumentProps) {
   const copy = getCertificateTemplateCopy();
   const displayTitle = credentialTitle ?? copy.title;
@@ -194,6 +198,54 @@ export function CertificatePdfDocument({
           <View style={{ position: "absolute", bottom: 24, right: 24 }}>
             <CornerDecoration position="br" />
           </View>
+
+          {testCertificate && (
+            <View
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                alignItems: "center",
+                paddingTop: 10,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: "bold",
+                  letterSpacing: 4,
+                  color: "#FF6B35",
+                }}
+              >
+                {QA_TEST_CERTIFICATE_LABEL}
+              </Text>
+            </View>
+          )}
+
+          {testCertificate && (
+            <View
+              style={{
+                position: "absolute",
+                top: "45%",
+                left: 0,
+                right: 0,
+                alignItems: "center",
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 56,
+                  fontWeight: "bold",
+                  letterSpacing: 10,
+                  color: "#FF6B35",
+                  opacity: 0.18,
+                }}
+              >
+                {QA_TEST_CERTIFICATE_LABEL}
+              </Text>
+            </View>
+          )}
 
           {/* Main content */}
           <View style={{ flex: 1, alignItems: "center", paddingTop: 8, paddingHorizontal: 48 }}>

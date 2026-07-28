@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { NOVA_STEM_HUB } from "@/lib/novahub-brand";
 import { NovaLogoIcon } from "@/components/ui/nova-logo-mark";
+import { useQaMode } from "@/lib/qa/client-state";
 
 const studentLinks = [
   { href: "/dashboard/student", label: "Overview", icon: LayoutDashboard },
@@ -46,6 +47,7 @@ const linksByRole: Record<Role, typeof studentLinks> = {
   PARENT: studentLinks,
   ADMIN: adminLinks,
   SCHOOL_ADMIN: adminLinks,
+  SUPER_ADMIN: adminLinks,
 };
 
 const roleBadgeStyles: Record<Role, string> = {
@@ -54,6 +56,7 @@ const roleBadgeStyles: Record<Role, string> = {
   MENTOR: "bg-nova-green/15 text-nova-green border-nova-green/30",
   ADMIN: "bg-nova-orange/15 text-nova-orange border-nova-orange/30",
   SCHOOL_ADMIN: "bg-nova-orange/15 text-nova-orange border-nova-orange/30",
+  SUPER_ADMIN: "bg-nova-orange/15 text-nova-orange border-nova-orange/30",
 };
 
 export function DashboardShell({
@@ -69,7 +72,12 @@ export function DashboardShell({
   };
 }) {
   const pathname = usePathname();
-  const links = linksByRole[user.role];
+  const { active: qaModeActive } = useQaMode();
+  // Launch QA Mode hides every administration menu: the reviewer sees the
+  // exact navigation a student sees.
+  const links = qaModeActive ? studentLinks : linksByRole[user.role];
+  const roleLabel = qaModeActive ? roleLabels.STUDENT : roleLabels[user.role];
+  const roleBadgeStyle = qaModeActive ? roleBadgeStyles.STUDENT : roleBadgeStyles[user.role];
 
   return (
     <div className="relative min-h-screen">
@@ -86,10 +94,10 @@ export function DashboardShell({
                   <span
                     className={cn(
                       "mt-0.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                      roleBadgeStyles[user.role]
+                      roleBadgeStyle
                     )}
                   >
-                    {roleLabels[user.role]}
+                    {roleLabel}
                   </span>
                 </div>
               </div>

@@ -44,7 +44,7 @@ function StatusBadge({ status }: { status: string }) {
 export default async function AdminCertificatesPage({ searchParams }: Props) {
   const session = await auth();
 
-  if (!session?.user || !requireRole(session.user.role, ["ADMIN", "SCHOOL_ADMIN"])) {
+  if (!session?.user || !requireRole(session.user.role, ["ADMIN", "SCHOOL_ADMIN", "SUPER_ADMIN"])) {
     redirect("/login");
   }
 

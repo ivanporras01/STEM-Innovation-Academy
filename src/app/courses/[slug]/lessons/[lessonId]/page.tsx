@@ -12,6 +12,8 @@ import { PathwayIcon } from "@/components/ui/pathway-icon";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { hasCourseAccess } from "@/lib/enrollment-access";
+import { ensureQaCourseAccessBySlug } from "@/lib/qa/progress";
+import { isQaModeActive } from "@/lib/qa/session";
 import { lessonTypeLabels } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -34,6 +36,12 @@ export default async function LessonPage({
   const session = await auth();
 
   if (!session?.user) redirect(`/login?callbackUrl=/courses/${slug}/lessons/${lessonId}`);
+
+  // Launch QA Mode grants the SUPER_ADMIN reviewer an institutional enrollment
+  // so the real student lesson page can be reviewed without duplication.
+  if (await isQaModeActive()) {
+    await ensureQaCourseAccessBySlug(session.user.id, slug);
+  }
 
   const enrollment = await db.enrollment.findFirst({
     where: {

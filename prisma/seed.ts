@@ -191,6 +191,19 @@ async function main() {
       },
     });
 
+    // Internal QA-only identity: the single account allowed to run Launch QA Mode.
+    await prisma.user.upsert({
+      where: { email: "superadmin@steminnovationacademy.org" },
+      update: {},
+      create: {
+        email: "superadmin@steminnovationacademy.org",
+        passwordHash,
+        firstName: "NOVA",
+        lastName: "Founder",
+        role: Role.SUPER_ADMIN,
+      },
+    });
+
     const mentor = await prisma.user.upsert({
       where: { email: "mentor@steminnovationacademy.org" },
       update: {},
@@ -252,6 +265,7 @@ async function main() {
   );
   if (seedDemoAccounts) {
     console.log("Local demo accounts (password: nova2026):");
+    console.log("  Super Admin (QA only): superadmin@steminnovationacademy.org");
     console.log("  Admin:   admin@steminnovationacademy.org");
     console.log("  Mentor:  mentor@steminnovationacademy.org");
     console.log("  Explorer: student@steminnovationacademy.org");

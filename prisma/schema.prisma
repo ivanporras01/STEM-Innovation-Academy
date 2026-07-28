@@ -13,6 +13,19 @@ enum Role {
   PARENT
   ADMIN
   SCHOOL_ADMIN
+  SUPER_ADMIN
+}
+
+enum QaReviewScope {
+  LESSON
+  MODULE
+  COURSE
+}
+
+enum QaReviewStatus {
+  NOTE
+  APPROVED
+  NEEDS_REVIEW
 }
 
 enum Pathway {
@@ -95,6 +108,7 @@ model User {
   sessions      Session[]
   studentProfile StudentProfile?
   certificates   Certificate[]
+  qaReviews      QaReview[]
   assessmentAttempts CourseAssessmentAttempt[]
 
   @@index([role])
@@ -360,6 +374,26 @@ model LessonProgress {
   updatedAt   DateTime  @updatedAt
 
   @@unique([userId, lessonId])
+}
+
+/// Launch QA Mode observations. Stored apart from learner progress data so QA
+/// runs never mix with student records.
+model QaReview {
+  id         String         @id @default(cuid())
+  reviewerId String
+  reviewer   User           @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  courseId   String
+  courseSlug String
+  moduleId   String?
+  lessonId   String?
+  scope      QaReviewScope  @default(LESSON)
+  status     QaReviewStatus @default(NOTE)
+  label      String?
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  @@index([reviewerId, courseId])
+  @@index([courseId])
 }
 
 model Assignment {

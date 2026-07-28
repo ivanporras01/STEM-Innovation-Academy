@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 
 import Link from "next/link";
 
-import { auth } from "@/lib/auth";
+import { ADMIN_ROLES, auth } from "@/lib/auth";
 
 import { redirect } from "next/navigation";
 
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 import { StatCard } from "@/components/ui/stat-card";
+
+import { QaModeLauncher } from "@/components/qa/qa-mode-launcher";
 
 import { getAdminStats } from "@/lib/courses";
 
@@ -32,7 +34,7 @@ export default async function AdminDashboardPage() {
 
   if (!session?.user) redirect("/login");
 
-  if (session.user.role !== "ADMIN" && session.user.role !== "SCHOOL_ADMIN") {
+  if (!ADMIN_ROLES.includes(session.user.role)) {
 
     redirect("/dashboard/student");
 
@@ -95,6 +97,10 @@ export default async function AdminDashboardPage() {
         </p>
 
       </div>
+
+
+
+      <QaModeLauncher />
 
 
 

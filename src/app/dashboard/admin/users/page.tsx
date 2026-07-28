@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { auth } from "@/lib/auth";
+import { ADMIN_ROLES, auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { db } from "@/lib/db";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function AdminUsersPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (session.user.role !== "ADMIN" && session.user.role !== "SCHOOL_ADMIN") {
+  if (!ADMIN_ROLES.includes(session.user.role)) {
     redirect("/dashboard/student");
   }
 

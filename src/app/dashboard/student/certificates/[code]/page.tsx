@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import type { AppLocale } from "@/lib/locale";
 import { isCertificateLocale } from "@/lib/certificates/locale";
 import { buildVerificationUrl, generateCertificateQrCode } from "@/lib/certificates/qr-code";
+import { isQaTestCertificate } from "@/lib/qa/certificate-flag";
 import { ArrowLeft } from "lucide-react";
 
 type Props = {
@@ -87,6 +88,7 @@ export default async function StudentCertificateDetailPage({ params }: Props) {
               : undefined
           }
           qrCodeDataUrl={qrCodeDataUrl}
+          testMode={isQaTestCertificate(certificate.metadata)}
         />
       </div>
     </DashboardShell>
