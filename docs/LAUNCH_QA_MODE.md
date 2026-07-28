@@ -6,7 +6,9 @@ controls in a floating toolbar.
 
 ## Activation
 
-1. Sign in with the SUPER_ADMIN account (local seed: `superadmin@steminnovationacademy.org` / `nova2026`).
+1. Sign in with the SUPER_ADMIN account (local seed password `nova2026`). The address
+   comes from `SUPER_ADMIN_EMAIL` in `src/lib/platform-accounts.ts`, currently
+   `hectorporras0916@gmail.com` unless the `SUPER_ADMIN_EMAIL` env var overrides it.
 2. Open `/dashboard/admin` → **Launch QA Mode** card → **Enter QA Mode**.
 3. `POST /api/qa/mode {"action":"enable"}` sets the `nova_qa_mode` cookie (8 h TTL) and
    the reviewer lands on `/courses`.
@@ -72,6 +74,7 @@ New:
 - `src/lib/qa/{constants,session,course-map,progress,certificate-flag,client-state,use-qa-answer-key}.ts`
 - `src/app/api/qa/{mode,course-map,progress,certificate,exam-answers,reviews}/route.ts`
 - `src/components/qa/{qa-toolbar,qa-course-map-panel,qa-review-panel,qa-mode-launcher,qa-mode-mount}.tsx`
+- `src/lib/platform-accounts.ts` — the official SUPER_ADMIN email (`SUPER_ADMIN_EMAIL`)
 
 Modified: Prisma schema (`SUPER_ADMIN` role, `QaReview` model), auth config /
 middleware / role maps, admin guards, course + lesson pages (QA access), final
@@ -92,3 +95,15 @@ model QaReview {
 
 QA observations live only in `QaReview` — never mixed into `LessonProgress`,
 `Submission` or production certificate records.
+
+## Changing the SUPER_ADMIN email later
+
+The address lives in one place: `SUPER_ADMIN_EMAIL` in
+`src/lib/platform-accounts.ts`, overridable per environment.
+
+1. Set `SUPER_ADMIN_EMAIL="founder@<official-domain>"` in `.env` (and in the Vercel
+   project environment variables) — or change `DEFAULT_SUPER_ADMIN_EMAIL` in that file
+   to make it the new baked-in default.
+2. Run `npm run db:seed` (local) or update the row in production:
+   `UPDATE "User" SET email = '<new>' WHERE role = 'SUPER_ADMIN';`
+3. Sign in with the new address; the previous one no longer has SUPER_ADMIN access.
