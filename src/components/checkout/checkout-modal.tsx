@@ -24,7 +24,9 @@ type PendingManual = {
 };
 
 type Props = {
-  courseId: string;
+  courseId: string | null;
+  /** Catalog slug — lets the server provision the course on first request. */
+  programSlug?: string;
   courseSlug: string;
   courseTitle: string;
   priceCents: number;
@@ -35,6 +37,7 @@ type Props = {
 
 export function CheckoutModal({
   courseId,
+  programSlug,
   courseSlug,
   courseTitle,
   priceCents,
@@ -66,7 +69,8 @@ export function CheckoutModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          courseId,
+          courseId: courseId ?? undefined,
+          programSlug,
           method,
           reference: reference.trim() || undefined,
           notes: otherNote.trim() || undefined,

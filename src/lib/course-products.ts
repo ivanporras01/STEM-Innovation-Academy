@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isUniqueConstraintError } from "@/lib/prisma-errors";
 
 /** Default tuition (USD cents) keyed by course slug — mirrors catalog.ts */
 const DEFAULT_PRICES_CENTS: Record<string, number> = {
@@ -32,11 +33,17 @@ export async function ensureCourseProduct(
     throw new Error(`No canonical price configured for course: ${slug}`);
   }
 
-  return db.courseProduct.upsert({
-    where: { courseId },
-    update: {},
-    create: { courseId, priceCents, currency: "usd" },
-  });
+  try {
+    return await db.courseProduct.create({
+      data: { courseId, priceCents, currency: "usd" },
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      const created = await db.courseProduct.findUnique({ where: { courseId } });
+      if (created) return created;
+    }
+    throw error;
+  }
 }
 
 export async function getAllCourseProducts() {

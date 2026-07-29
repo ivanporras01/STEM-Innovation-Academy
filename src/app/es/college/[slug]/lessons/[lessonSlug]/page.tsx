@@ -10,7 +10,7 @@ import {
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { hasCourseAccess } from "@/lib/enrollment-access";
-import { courseSlugForProgram, getProgramEnrollmentContext } from "@/lib/program-enrollment";
+import { courseSlugForProgram } from "@/lib/program-enrollment";
 import { getProgramBySlug } from "@/data/courses";
 
 type Props = {
@@ -39,10 +39,6 @@ export default async function SpanishCollegeLessonPage({ params }: Props) {
   if (!content) notFound();
 
   const program = getProgramBySlug(slug);
-  if (program) {
-    // Ensure LMS course + modules exist for enrolled dashboards.
-    await getProgramEnrollmentContext(slug);
-  }
 
   const session = await auth();
   let enrolled = false;
