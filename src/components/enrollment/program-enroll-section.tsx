@@ -114,7 +114,8 @@ export async function ProgramEnrollSection({
 
       {!enrolled && (
         <div className="mt-8 border-t border-white/10 pt-8">
-          <CertificatePreviewPromo programTitle={copy.title} locale={certLocale} compact />
+          {/* Promo copy follows the page language, not the certificate delivery language. */}
+          <CertificatePreviewPromo programTitle={copy.title} locale="en" compact />
         </div>
       )}
 
