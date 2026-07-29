@@ -2,7 +2,7 @@
   "name": "nova-lms",
   "version": "1.0.0",
   "private": true,
-  "description": "NOVA Academy — STEM Innovation Academy LMS (NOVA STEM HUB K-12)",
+  "description": "NOVA Academy \u2014 STEM Innovation Academy LMS (NOVA STEM HUB K-12)",
   "scripts": {
     "dev": "next dev",
     "dev:orbita": "next dev -p 3015",
@@ -15,6 +15,7 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
+    "db:provision": "tsx scripts/provision-catalog.ts",
     "test:ai-tutoring-graph": "tsx scripts/test-ai-tutoring-graph.ts",
     "test:ai-tutoring-quality": "tsx scripts/test-ai-tutoring-quality.ts",
     "catalog:pdf": "tsx scripts/generate-catalog-pdf.ts",

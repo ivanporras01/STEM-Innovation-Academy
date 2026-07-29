@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { ProgramEnrollSection } from "@/components/enrollment/program-enroll-section";
 import {
   getAllEnrollableProgramSlugs,
-  getProgramEnrollmentContext,
+  getProgramEnrollmentView,
 } from "@/lib/program-enrollment";
+import { getProgramBySlug } from "@/data/courses";
 import { localizeProgram } from "@/lib/program-locale-copy";
-import { ensureCourseProduct } from "@/lib/course-products";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ registered?: string }> };
 
@@ -17,23 +17,22 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const ctx = await getProgramEnrollmentContext(slug);
-  if (!ctx) return { title: "Program not found" };
-  const copy = localizeProgram(ctx.program, "en");
+  const program = getProgramBySlug(slug);
+  if (!program) return { title: "Program not found" };
+  const copy = localizeProgram(program, "en");
   return {
     title: `Enroll — ${copy.title}`,
-    description: `Register and pay for ${copy.title}. ${ctx.program.tuitionLabel}.`,
+    description: `Register and pay for ${copy.title}. ${program.tuitionLabel}.`,
   };
 }
 
 export default async function EnrollProgramPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { registered } = await searchParams;
-  const ctx = await getProgramEnrollmentContext(slug);
-  if (!ctx) notFound();
+  const view = await getProgramEnrollmentView(slug);
+  if (!view) notFound();
 
-  const { program, course, lmsHref } = ctx;
-  const product = await ensureCourseProduct(course.id, course.slug, program.tuitionUsd * 100);
+  const { program, course, courseSlug, lmsHref, priceCents } = view;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -48,9 +47,9 @@ export default async function EnrollProgramPage({ params, searchParams }: Props)
 
           <ProgramEnrollSection
             program={program}
-            courseId={course.id}
-            courseSlug={course.slug}
-            priceCents={product.priceCents}
+            courseId={course?.id ?? null}
+            courseSlug={courseSlug}
+            priceCents={priceCents}
             lmsHref={lmsHref}
             justRegistered={registered === "1"}
           />

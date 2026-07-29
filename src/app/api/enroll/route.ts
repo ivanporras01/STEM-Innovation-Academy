@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getCourseProduct } from "@/lib/course-products";
 import { hasCourseAccess } from "@/lib/enrollment-access";
+import { resolveEnrollableCourse } from "@/lib/enrollment-course-resolver";
 import { activateEnrollmentFromPayment } from "@/lib/payments/activate-enrollment";
 
 export async function POST(request: Request) {
@@ -11,20 +13,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { courseId, institutional } = await request.json();
+    const { courseId: requestedCourseId, programSlug, institutional } = await request.json();
 
-    if (!courseId) {
+    if (!requestedCourseId && !programSlug) {
       return NextResponse.json({ error: "Course ID required" }, { status: 400 });
     }
 
-    const course = await db.course.findUnique({
-      where: { id: courseId, published: true },
-      include: { product: true },
+    const course = await resolveEnrollableCourse({
+      courseId: requestedCourseId,
+      programSlug,
     });
 
     if (!course) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
+    const courseId = course.id;
+    const product = await getCourseProduct(courseId);
 
     const existing = await db.enrollment.findUnique({
       where: {
@@ -52,7 +56,7 @@ export async function POST(request: Request) {
     }
 
     // Free courses or admin override
-    const priceCents = course.product?.priceCents ?? 0;
+    const priceCents = product?.priceCents ?? 0;
     if (priceCents <= 0 && isPlatformAdmin) {
       await db.enrollment.upsert({
         where: { userId_courseId: { userId: session.user.id, courseId } },
