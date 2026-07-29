@@ -104,7 +104,7 @@ export default async function CourseDetailPage({
 
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
   const meta = getPathwayMeta(slug);
-  const certLocale = resolveCertificateLocale(slug);
+  const certLocale = resolveCertificateLocale();
   const presentation = getLmsCoursePublicPresentation(slug, {
     title: course.title,
     description: course.description,

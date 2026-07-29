@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Course not found" }, { status: 404 });
   }
 
-  const locale = resolveCertificateLocale(course.slug);
+  const locale = resolveCertificateLocale();
 
   const result =
     body.action === "issue-test-certificate"

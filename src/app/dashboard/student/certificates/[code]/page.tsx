@@ -7,7 +7,7 @@ import { NovaCertificateTemplate } from "@/components/certificates/nova-certific
 import { CertificatePrintActions } from "@/components/certificates/certificate-print-actions";
 import { db } from "@/lib/db";
 import type { AppLocale } from "@/lib/locale";
-import { isCertificateLocale } from "@/lib/certificates/locale";
+import { resolveCertificateLocale } from "@/lib/certificates/locale";
 import { buildVerificationUrl, generateCertificateQrCode } from "@/lib/certificates/qr-code";
 import { isQaTestCertificate } from "@/lib/qa/certificate-flag";
 import { ArrowLeft } from "lucide-react";
@@ -40,9 +40,7 @@ export default async function StudentCertificateDetailPage({ params }: Props) {
     notFound();
   }
 
-  const certLocale: AppLocale = isCertificateLocale(certificate.locale)
-    ? certificate.locale
-    : "en";
+  const certLocale: AppLocale = resolveCertificateLocale();
 
   const verifyUrl = buildVerificationUrl(certificate.code, certificate.verificationToken ?? undefined);
   const qrCodeDataUrl = await generateCertificateQrCode(

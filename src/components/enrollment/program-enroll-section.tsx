@@ -48,7 +48,7 @@ export async function ProgramEnrollSection({
 
   const registerHref = `/register?callbackUrl=${encodeURIComponent(`/enroll/${program.slug}`)}`;
   const loginHref = `/login?callbackUrl=${encodeURIComponent(`/enroll/${program.slug}`)}`;
-  const certLocale = resolveCertificateLocale(courseSlug, program.slug);
+  const certLocale = resolveCertificateLocale();
   const copy = localizeProgram(program, "en");
 
   return (

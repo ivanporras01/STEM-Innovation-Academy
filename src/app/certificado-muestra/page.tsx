@@ -3,7 +3,7 @@ import { NovaCertificateTemplate } from "@/components/certificates/nova-certific
 import { CertificateSampleToolbar } from "@/components/certificates/certificate-sample-toolbar";
 import { PASSING_SCORE_PERCENT } from "@/lib/certificates/constants";
 import { CERTIFICATE_SAMPLE_PLACEHOLDER } from "@/lib/certificates/copy";
-import { isCertificateLocale } from "@/lib/certificates/locale";
+import { isCertificateLocale, resolveCertificateLocale } from "@/lib/certificates/locale";
 import type { AppLocale } from "@/lib/locale";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -65,7 +65,7 @@ export default async function CertificadoMuestraPage({
             code="NOVA-SAMPLE-0000"
             issuedAt={sampleDate}
             scorePercent={PASSING_SCORE_PERCENT}
-            locale={locale}
+            locale={resolveCertificateLocale()}
             sampleMode
           />
         </div>
