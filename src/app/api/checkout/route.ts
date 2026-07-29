@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getCourseProduct } from "@/lib/course-products";
+import { ensureCourseProduct, getCourseProduct } from "@/lib/course-products";
+import { resolveEnrollableCourse } from "@/lib/enrollment-course-resolver";
 import { notifyAdminPendingPayment } from "@/lib/email";
 import { isStudentPaymentMethod } from "@/lib/payments/payment-methods";
 import { salePriceCents } from "@/lib/pricing";
@@ -20,9 +21,9 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { courseId, method: rawMethod, reference, notes } = body;
+    const { courseId: requestedCourseId, programSlug, method: rawMethod, reference, notes } = body;
 
-    if (!courseId) {
+    if (!requestedCourseId && !programSlug) {
       return NextResponse.json({ error: "Course ID required" }, { status: 400 });
     }
 
@@ -34,12 +35,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const course = await db.course.findUnique({
-      where: { id: courseId, published: true },
+    const course = await resolveEnrollableCourse({
+      courseId: requestedCourseId,
+      programSlug,
     });
     if (!course) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
+    const courseId = course.id;
 
     const existing = await db.enrollment.findUnique({
       where: { userId_courseId: { userId: session.user.id, courseId } },
@@ -51,7 +54,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const product = await getCourseProduct(course.id);
+    let product = await getCourseProduct(course.id);
+    if (!product) {
+      // Freshly provisioned course: mint its canonical price before checkout.
+      product = await ensureCourseProduct(course.id, course.slug).catch(() => null);
+    }
     if (!product?.active) {
       return NextResponse.json(
         { error: "This mission path is not available for checkout" },

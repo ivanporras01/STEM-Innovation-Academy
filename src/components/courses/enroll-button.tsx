@@ -7,6 +7,7 @@ import { formatSalePriceLabel } from "@/lib/pricing";
 
 export function EnrollButton({
   courseId,
+  programSlug,
   courseSlug,
   courseTitle,
   enrolled,
@@ -14,7 +15,9 @@ export function EnrollButton({
   priceCents,
   stripeAvailable,
 }: {
-  courseId: string;
+  courseId: string | null;
+  /** Catalog slug used to provision the course on the first request. */
+  programSlug?: string;
   courseSlug: string;
   courseTitle: string;
   enrolled: boolean;
@@ -78,6 +81,7 @@ export function EnrollButton({
       {showCheckout && (
         <CheckoutModal
           courseId={courseId}
+          programSlug={programSlug}
           courseSlug={courseSlug}
           courseTitle={courseTitle}
           priceCents={priceCents ?? 0}

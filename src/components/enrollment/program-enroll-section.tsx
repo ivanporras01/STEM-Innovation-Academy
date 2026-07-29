@@ -12,7 +12,8 @@ import { localizeProgram } from "@/lib/program-locale-copy";
 
 type Props = {
   program: NovaProgram;
-  courseId: string;
+  /** null until an enrollment request provisions the LMS course. */
+  courseId: string | null;
   courseSlug: string;
   priceCents: number;
   lmsHref?: string | null;
@@ -31,12 +32,18 @@ export async function ProgramEnrollSection({
   let enrolled = false;
   let pendingPayment = false;
 
-  if (session?.user) {
-    const enrollment = await db.enrollment.findUnique({
-      where: { userId_courseId: { userId: session.user.id, courseId } },
-    });
-    enrolled = hasCourseAccess(enrollment);
-    pendingPayment = enrollment?.status === "PENDING_PAYMENT";
+  if (session?.user && courseId) {
+    try {
+      const enrollment = await db.enrollment.findUnique({
+        where: { userId_courseId: { userId: session.user.id, courseId } },
+      });
+      enrolled = hasCourseAccess(enrollment);
+      pendingPayment = enrollment?.status === "PENDING_PAYMENT";
+    } catch (error) {
+      // Never crash the public enrollment page on a database hiccup — the
+      // Explorer can still submit the request, which re-checks server side.
+      console.error(`[enroll] enrollment lookup failed for ${courseSlug}`, error);
+    }
   }
 
   const registerHref = `/register?callbackUrl=${encodeURIComponent(`/enroll/${program.slug}`)}`;
@@ -84,6 +91,7 @@ export async function ProgramEnrollSection({
         {session ? (
           <EnrollButton
             courseId={courseId}
+            programSlug={program.slug}
             courseSlug={courseSlug}
             courseTitle={copy.title}
             enrolled={enrolled}
@@ -106,7 +114,8 @@ export async function ProgramEnrollSection({
 
       {!enrolled && (
         <div className="mt-8 border-t border-white/10 pt-8">
-          <CertificatePreviewPromo programTitle={copy.title} locale={certLocale} compact />
+          {/* Promo copy follows the page language, not the certificate delivery language. */}
+          <CertificatePreviewPromo programTitle={copy.title} locale="en" compact />
         </div>
       )}
 
@@ -128,7 +137,7 @@ export async function ProgramEnrollSection({
         </p>
       )}
 
-      {enrolled && (
+      {enrolled && courseId && (
         <div className="mt-8 border-t border-white/10 pt-8">
           <FinalAssessmentPanel
             courseId={courseId}
