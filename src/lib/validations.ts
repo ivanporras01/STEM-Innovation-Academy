@@ -45,51 +45,11 @@ export const registerSchema = z
       });
     }
 
-    if (data.role !== "STUDENT") return;
-
-    const required: { key: keyof typeof data; label: string }[] = [
-      { key: "dateOfBirth", label: "Date of birth" },
-      { key: "phone", label: "Phone number" },
-      { key: "streetAddress", label: "Street address" },
-      { key: "city", label: "City" },
-      { key: "stateProvince", label: "State / province" },
-      { key: "country", label: "Country" },
-      { key: "postalCode", label: "Postal / ZIP code" },
-      { key: "emergencyContactName", label: "Emergency contact name" },
-      { key: "emergencyContactPhone", label: "Emergency contact phone" },
-      { key: "emergencyContactRelation", label: "Emergency contact relationship" },
-      { key: "guardianName", label: "Parent / guardian name" },
-      { key: "guardianEmail", label: "Parent / guardian email" },
-      { key: "guardianPhone", label: "Parent / guardian phone" },
-      { key: "currentSchoolName", label: "Current school or institution" },
-      { key: "gradeLevel", label: "Grade level" },
-      { key: "graduationYear", label: "Expected graduation year" },
-    ];
-
-    for (const field of required) {
-      const val = data[field.key];
-      if (!val || (typeof val === "string" && val.trim().length === 0)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: `${field.label} is required for student registration`,
-          path: [field.key],
-        });
-      }
-    }
-
     if (data.guardianEmail && !z.string().email().safeParse(data.guardianEmail).success) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Enter a valid guardian email",
         path: ["guardianEmail"],
-      });
-    }
-
-    if (!data.acceptTerms) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "You must accept the terms to register",
-        path: ["acceptTerms"],
       });
     }
   });
