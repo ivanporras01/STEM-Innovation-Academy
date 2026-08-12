@@ -5,6 +5,7 @@ import { getCourseProduct } from "@/lib/course-products";
 import { hasCourseAccess } from "@/lib/enrollment-access";
 import { resolveEnrollableCourse } from "@/lib/enrollment-course-resolver";
 import { activateEnrollmentFromPayment } from "@/lib/payments/activate-enrollment";
+import { salePriceCents } from "@/lib/pricing";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -55,9 +56,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, institutional: true });
     }
 
-    // Free courses or admin override
-    const priceCents = product?.priceCents ?? 0;
-    if (priceCents <= 0 && isPlatformAdmin) {
+    // Free mission paths start immediately for any authenticated Explorer.
+    // A missing product means the price is unknown, so only admins bypass checkout.
+    const chargeCents = product ? salePriceCents(product.priceCents) : null;
+    if (chargeCents === null ? isPlatformAdmin : chargeCents <= 0) {
       await db.enrollment.upsert({
         where: { userId_courseId: { userId: session.user.id, courseId } },
         update: { status: "ACTIVE" },

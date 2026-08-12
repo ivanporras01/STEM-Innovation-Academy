@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: `Registro — ${NOVA_STEM_HUB.name}`,
   description:
-    "Completa el registro NOVA Explorer con perfil del estudiante, contacto de emergencia, tutor y antecedentes académicos.",
+    "Crea tu cuenta NOVA Explorer con tu correo personal — solo necesitas nombre, correo y contraseña.",
   path: "/es/register",
   locale: "es",
   noIndex: true,
@@ -30,8 +30,7 @@ export default function SpanishRegisterPage() {
                     Crea tu cuenta
                   </h1>
                   <p className="mx-auto mt-2 max-w-xl text-sm text-nova-cyan-light/80 xl:mx-0">
-                    Crea tu cuenta NOVA Explorer con el perfil completo que escuelas y colegios
-                    requieren — luego inscríbete y paga tus programas en línea.
+                    Regístrate con tu correo personal y comienza a explorar las rutas de misión.
                   </p>
                 </div>
                 <Suspense fallback={<p className="text-center text-nova-cyan-light/70">Cargando formulario…</p>}>
