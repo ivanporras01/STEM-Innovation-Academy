@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/prepare-vercel-build.mjs && prisma generate && next build",
+  "buildCommand": "node scripts/prepare-vercel-build.mjs && prisma generate && prisma db push --skip-generate && tsx scripts/ensure-super-admin.ts && next build",
   "framework": "nextjs",
   "installCommand": "npm install",
   "regions": ["iad1"]

@@ -13,6 +13,7 @@
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
+    "db:super-admin": "tsx scripts/ensure-super-admin.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
     "db:provision": "tsx scripts/provision-catalog.ts",
