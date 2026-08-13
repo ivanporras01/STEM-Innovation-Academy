@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getCourseProduct } from "@/lib/course-products";
-import { hasCourseAccess } from "@/lib/enrollment-access";
+import { hasCourseAccess, isCourseAccessFree } from "@/lib/enrollment-access";
 import { resolveEnrollableCourse } from "@/lib/enrollment-course-resolver";
 import { activateEnrollmentFromPayment } from "@/lib/payments/activate-enrollment";
 import { salePriceCents } from "@/lib/pricing";
@@ -56,10 +56,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, institutional: true });
     }
 
-    // Free mission paths start immediately for any authenticated Explorer.
-    // A missing product means the price is unknown, so only admins bypass checkout.
+    // Mission paths start immediately for any authenticated Explorer while course
+    // access is free. A missing product means the price is unknown, so only admins
+    // bypass checkout when access is paid again.
     const chargeCents = product ? salePriceCents(product.priceCents) : null;
-    if (chargeCents === null ? isPlatformAdmin : chargeCents <= 0) {
+    if (isCourseAccessFree() || (chargeCents === null ? isPlatformAdmin : chargeCents <= 0)) {
       await db.enrollment.upsert({
         where: { userId_courseId: { userId: session.user.id, courseId } },
         update: { status: "ACTIVE" },

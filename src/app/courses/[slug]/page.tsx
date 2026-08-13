@@ -8,7 +8,6 @@ import { SubmissionForm } from "@/components/courses/submission-form";
 import { getCourseBySlug, getCourseProgress } from "@/lib/courses";
 import { getCourseProduct } from "@/lib/course-products";
 import { hasCourseAccess } from "@/lib/enrollment-access";
-import { SalePriceFromCents } from "@/components/pricing/sale-price";
 import { getPathwayMeta } from "@/lib/pathways/meta";
 import { getLmsCoursePublicPresentation } from "@/lib/program-locale-copy";
 import { auth } from "@/lib/auth";
@@ -195,8 +194,7 @@ export default async function CourseDetailPage({
                     href={`/register?callbackUrl=${encodeURIComponent(`/courses/${slug}`)}`}
                     className="nova-btn-primary nova-btn-glow inline-flex flex-wrap items-center gap-2"
                   >
-                    <span>Register &amp; enroll —</span>
-                    <SalePriceFromCents listCents={priceCents} showBadge={false} />
+                    <span>Register &amp; enroll free</span>
                   </Link>
                   <Link
                     href={`/login?callbackUrl=${encodeURIComponent(`/courses/${slug}`)}`}
