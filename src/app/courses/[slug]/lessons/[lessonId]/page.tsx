@@ -5,6 +5,10 @@ import { MarkdownContent } from "@/components/ui/markdown-content";
 import { Badge } from "@/components/ui/badge";
 import { ExplorerMissionBanner } from "@/components/courses/explorer-mission-banner";
 import { CompleteLessonButton } from "@/components/courses/complete-lesson-button";
+import { FirstPythonMissionLesson } from "@/components/lessons/first-python-mission-lesson";
+import { FIRST_PYTHON_MISSION_KEY } from "@/lib/lessons/first-python-mission";
+import { getInteractiveLessonKey } from "@/lib/lessons/interactive-lessons";
+import { getLessonProject } from "@/lib/lessons/lesson-projects";
 import { getLessonWithProgress } from "@/lib/courses";
 import { getMentorMissionMeta } from "@/lib/pathways/mentor-missions";
 import { getPathwayMeta } from "@/lib/pathways/meta";
@@ -64,6 +68,15 @@ export default async function LessonPage({
 
   const meta = getPathwayMeta(slug);
   const mentorMeta = getMentorMissionMeta(slug, lesson.title);
+  const interactiveKey = getInteractiveLessonKey(slug, lesson.title);
+  const savedProject =
+    interactiveKey === FIRST_PYTHON_MISSION_KEY
+      ? await getLessonProject({
+          userId: session.user.id,
+          courseId: lesson.module.courseId,
+          lessonTitle: lesson.title,
+        })
+      : null;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -120,12 +133,22 @@ export default async function LessonPage({
             </div>
           )}
 
-          <div className="nova-glass-card mb-8 text-nova-cyan-light/90">
-            <MarkdownContent content={lesson.content} />
-          </div>
+          {interactiveKey === FIRST_PYTHON_MISSION_KEY ? (
+            <div className="mb-8">
+              <FirstPythonMissionLesson
+                lessonId={lesson.id}
+                completed={completed}
+                savedProject={savedProject}
+              />
+            </div>
+          ) : (
+            <div className="nova-glass-card mb-8 text-nova-cyan-light/90">
+              <MarkdownContent content={lesson.content} />
+            </div>
+          )}
 
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <CompleteLessonButton lessonId={lesson.id} completed={completed} />
+            {!interactiveKey && <CompleteLessonButton lessonId={lesson.id} completed={completed} />}
 
             <div className="flex gap-2">
               {prevLesson && (
