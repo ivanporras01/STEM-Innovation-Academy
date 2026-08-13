@@ -6,6 +6,15 @@ export const ACTIVE_ENROLLMENT_STATUSES: EnrollmentStatus[] = [
   "INSTITUTIONAL",
 ];
 
+/**
+ * Course content is free during the current launch phase — enrollment activates
+ * immediately without checkout. The payment infrastructure stays in place for
+ * paid certificates; set NOVA_PAID_COURSE_ACCESS=true to require checkout again.
+ */
+export function isCourseAccessFree(): boolean {
+  return process.env.NOVA_PAID_COURSE_ACCESS !== "true";
+}
+
 export function hasCourseAccess(
   enrollment: Pick<Enrollment, "status"> | null | undefined
 ): boolean {

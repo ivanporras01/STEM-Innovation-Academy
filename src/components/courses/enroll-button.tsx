@@ -1,9 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckoutModal } from "@/components/checkout/checkout-modal";
-import { SalePriceFromCents } from "@/components/pricing/sale-price";
-import { formatSalePriceLabel } from "@/lib/pricing";
 
 export function EnrollButton({
   courseId,
@@ -27,9 +26,48 @@ export function EnrollButton({
 }) {
   const [showCheckout, setShowCheckout] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const hasPrice = Boolean(priceCents && priceCents > 0);
-  const priceLabel = hasPrice ? formatSalePriceLabel(priceCents!) : null;
+
+  /**
+   * Course access is free, so enroll straight away. Checkout only opens when the
+   * server reports this path still requires payment.
+   */
+  async function handleEnroll() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/enroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseId, programSlug }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setSuccessMessage(
+          "You're in! Your mission path is unlocked — launch when you're ready.",
+        );
+        router.refresh();
+        return;
+      }
+
+      if (data?.checkoutRequired) {
+        setShowCheckout(true);
+        return;
+      }
+
+      setError(data?.error ?? "Enrollment failed. Please try again.");
+    } catch {
+      setError("Enrollment failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   if (enrolled) {
     return (
@@ -49,32 +87,28 @@ export function EnrollButton({
 
       {pendingPayment && (
         <p className="text-sm text-nova-orange">
-          Enrollment request pending — we&apos;ll unlock your path once your request and payment
-          arrangement are confirmed. You can resubmit below if needed.
+          You have an earlier enrollment request on this path — unlock it now, no payment needed.
         </p>
       )}
 
-      {hasPrice && (
-        <p className="text-sm">
-          <SalePriceFromCents listCents={priceCents!} />
-        </p>
+      {error && (
+        <div className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          {error}
+        </div>
       )}
 
       <button
         type="button"
-        onClick={() => setShowCheckout(true)}
-        className="nova-btn-primary"
+        onClick={handleEnroll}
+        disabled={loading}
+        className="nova-btn-primary disabled:opacity-60"
       >
-        {pendingPayment
-          ? "Complete or update enrollment request"
-          : priceLabel
-            ? `Request enrollment — ${priceLabel}`
-            : "Request enrollment"}
+        {loading ? "Unlocking your mission path..." : "Enroll free — start now"}
       </button>
 
-      {!enrolled && hasPrice && (
+      {hasPrice && (
         <p className="text-xs text-nova-cyan-light/60">
-          Play free demo missions first, then submit a request for full path access.
+          Full path access is free during launch. Certificates may be offered separately later.
         </p>
       )}
 
