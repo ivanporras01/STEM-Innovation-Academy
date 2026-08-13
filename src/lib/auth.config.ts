@@ -62,7 +62,11 @@ export const dashboardRoutes: Record<Role, string> = {
   PARENT: "/dashboard/student",
   ADMIN: "/dashboard/admin",
   SCHOOL_ADMIN: "/dashboard/admin",
+  SUPER_ADMIN: "/dashboard/admin",
 };
+
+/** Roles with access to the administration dashboard and admin-only actions. */
+export const ADMIN_ROLES: Role[] = ["ADMIN", "SCHOOL_ADMIN", "SUPER_ADMIN"];
 
 export function requireRole(userRole: Role, allowedRoles: Role[]): boolean {
   return allowedRoles.includes(userRole);

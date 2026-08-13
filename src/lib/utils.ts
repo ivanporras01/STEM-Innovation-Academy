@@ -30,6 +30,7 @@ export const roleLabels: Record<string, string> = {
   PARENT: "Parent / Guardian",
   ADMIN: "Administrator",
   SCHOOL_ADMIN: "School Admin",
+  SUPER_ADMIN: "Super Admin",
 };
 
 export const lessonTypeLabels: Record<string, string> = {

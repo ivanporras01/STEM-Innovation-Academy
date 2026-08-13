@@ -8,6 +8,7 @@ import {
 } from "@/lib/certificates/constants";
 import type { PublicFinalExamQuestion } from "@/lib/certificates/final-exam";
 import type { AppLocale } from "@/lib/locale";
+import { useQaAssessmentHelpers } from "@/lib/qa/use-qa-answer-key";
 import { Award, CheckCircle2, RotateCcw } from "lucide-react";
 
 type AttemptRecord = {
@@ -107,6 +108,7 @@ export function FinalAssessmentPanel({
     attemptsRemaining: number;
   } | null>(null);
   const [error, setError] = useState("");
+  const qa = useQaAssessmentHelpers();
 
   const loadStatus = useCallback(async () => {
     setLoading(true);
@@ -129,6 +131,20 @@ export function FinalAssessmentPanel({
   useEffect(() => {
     loadStatus();
   }, [loadStatus]);
+
+  // Launch QA Mode: fill the open attempt with the correct answers.
+  const questions = state?.questions;
+  useEffect(() => {
+    if (!qa.autoCompleteToken || !questions?.length) return;
+    const filled: Record<string, number> = {};
+    for (const question of questions) {
+      const entry = qa.answerKey[question.id];
+      if (entry) filled[question.id] = entry.correctIndex;
+    }
+    if (Object.keys(filled).length === 0) return;
+    setStarted(true);
+    setAnswers(filled);
+  }, [qa.autoCompleteToken, qa.answerKey, questions]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -305,24 +321,40 @@ export function FinalAssessmentPanel({
                 {idx + 1}. {q.prompt}
               </legend>
               <div className="space-y-2">
-                {q.options.map((option, optionIndex) => (
-                  <label
-                    key={option}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
-                  >
-                    <input
-                      type="radio"
-                      name={q.id}
-                      checked={answers[q.id] === optionIndex}
-                      onChange={() =>
-                        setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }))
-                      }
-                      className="mt-1"
-                    />
-                    <span className="text-sm text-nova-cyan-light/90">{option}</span>
-                  </label>
-                ))}
+                {q.options.map((option, optionIndex) => {
+                  const isQaCorrect =
+                    qa.showAnswers && qa.answerKey[q.id]?.correctIndex === optionIndex;
+                  return (
+                    <label
+                      key={option}
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-white/5 ${
+                        isQaCorrect ? "border border-nova-green/40 bg-nova-green/10" : ""
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name={q.id}
+                        checked={answers[q.id] === optionIndex}
+                        onChange={() =>
+                          setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }))
+                        }
+                        className="mt-1"
+                      />
+                      <span className="text-sm text-nova-cyan-light/90">{option}</span>
+                      {isQaCorrect && (
+                        <span className="ml-auto shrink-0 text-[10px] font-bold uppercase tracking-wide text-nova-green">
+                          QA · correct
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
               </div>
+              {qa.revealExplanations && qa.answerKey[q.id]?.explanation && (
+                <p className="mt-3 rounded-lg border border-nova-cyan/30 bg-nova-cyan/5 px-3 py-2 text-xs text-nova-cyan-light/90">
+                  QA · {qa.answerKey[q.id]?.explanation}
+                </p>
+              )}
             </fieldset>
           ))}
           <div className="flex flex-wrap gap-3">

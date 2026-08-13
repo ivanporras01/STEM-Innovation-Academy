@@ -19,7 +19,7 @@ export async function POST(
   }
 
   const role = session.user.role;
-  if (role !== "MENTOR" && role !== "ADMIN" && role !== "SCHOOL_ADMIN") {
+  if (role !== "MENTOR" && role !== "ADMIN" && role !== "SCHOOL_ADMIN" && role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

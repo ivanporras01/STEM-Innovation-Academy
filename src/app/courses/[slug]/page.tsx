@@ -15,6 +15,8 @@ import { db } from "@/lib/db";
 import { pathwayLabels, lessonTypeLabels, formatDate } from "@/lib/utils";
 import { FinalAssessmentPanel } from "@/components/certificates/final-assessment-panel";
 import { resolveCertificateLocale } from "@/lib/certificates/locale";
+import { ensureQaEnrollment } from "@/lib/qa/progress";
+import { isQaModeActive } from "@/lib/qa/session";
 import { CheckCircle2, Circle, Lock } from "lucide-react";
 
 export async function generateMetadata({
@@ -59,6 +61,11 @@ export default async function CourseDetailPage({
   priceCents = product.priceCents;
 
   if (session?.user) {
+    // Launch QA Mode reviews the real student course page with QA access.
+    if (await isQaModeActive()) {
+      await ensureQaEnrollment(session.user.id, course.id);
+    }
+
     const enrollment = await db.enrollment.findUnique({
       where: {
         userId_courseId: {
@@ -96,7 +103,7 @@ export default async function CourseDetailPage({
 
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
   const meta = getPathwayMeta(slug);
-  const certLocale = resolveCertificateLocale(slug);
+  const certLocale = resolveCertificateLocale();
   const presentation = getLmsCoursePublicPresentation(slug, {
     title: course.title,
     description: course.description,

@@ -6,6 +6,7 @@ import { NovaLogo } from "@/components/ui/nova-logo-mark";
 import { getCertificateTemplateCopy } from "@/lib/certificates/copy";
 import { PASSING_SCORE_PERCENT } from "@/lib/certificates/constants";
 import type { AppLocale } from "@/lib/locale";
+import { QA_TEST_CERTIFICATE_LABEL } from "@/lib/qa/constants";
 
 export type NovaCertificateTemplateProps = {
   holderName: string;
@@ -17,6 +18,8 @@ export type NovaCertificateTemplateProps = {
   verifyUrl?: string;
   locale?: AppLocale;
   sampleMode?: boolean;
+  /** Certificate issued from Launch QA Mode: watermarked TEST CERTIFICATE. */
+  testMode?: boolean;
   credentialTitle?: string;
   category?: string;
   credentialLevel?: string;
@@ -117,6 +120,7 @@ export function NovaCertificateTemplate({
   verifyUrl = "https://stem-innovation-academy.vercel.app/verify",
   locale = "en",
   sampleMode = false,
+  testMode = false,
   credentialTitle,
   category,
   credentialLevel,
@@ -148,6 +152,7 @@ export function NovaCertificateTemplate({
     <article
       id="nova-certificate"
       data-sample={sampleMode ? "true" : "false"}
+      data-test-certificate={testMode ? "true" : "false"}
       data-locale={locale}
       className="nova-certificate relative mx-auto min-h-[520px] w-full max-w-4xl select-none rounded-sm bg-nova-abyss shadow-2xl shadow-black/60 print:shadow-none"
     >
@@ -162,6 +167,19 @@ export function NovaCertificateTemplate({
         <NovaCertCorner className="nova-cert-corner nova-cert-corner-tr pointer-events-none absolute right-3 top-3 h-10 w-10 scale-x-[-1]" />
         <NovaCertCorner className="nova-cert-corner nova-cert-corner-bl pointer-events-none absolute bottom-3 left-3 h-10 w-10 scale-y-[-1]" />
         <NovaCertCorner className="nova-cert-corner nova-cert-corner-br pointer-events-none absolute bottom-3 right-3 h-10 w-10 scale-[-1]" />
+
+        {testMode && (
+          <>
+            <div
+              className="nova-cert-sample-watermark pointer-events-none absolute inset-0 z-20"
+              data-label={QA_TEST_CERTIFICATE_LABEL}
+              aria-hidden
+            />
+            <p className="absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-full border border-nova-orange/60 bg-nova-orange/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.3em] text-nova-orange">
+              {QA_TEST_CERTIFICATE_LABEL}
+            </p>
+          </>
+        )}
 
         {sampleMode && (
           <div

@@ -4,6 +4,10 @@ import { pathwayCourses } from "../src/data/pathways";
 import { getAllProgramLmsSeedCourses } from "../src/data/program-lms";
 import type { SeedCourse } from "../src/data/pathways/types";
 import { NOVA_PROGRAM_CATALOG } from "../src/data/courses";
+import {
+  SUPER_ADMIN_EMAIL,
+  SUPER_ADMIN_TEMP_PASSWORD,
+} from "../src/lib/platform-accounts";
 
 const prisma = new PrismaClient();
 
@@ -191,6 +195,20 @@ async function main() {
       },
     });
 
+    // Internal QA-only identity: the single account allowed to run Launch QA Mode.
+    const superAdminPasswordHash = await bcrypt.hash(SUPER_ADMIN_TEMP_PASSWORD, 12);
+    await prisma.user.upsert({
+      where: { email: SUPER_ADMIN_EMAIL },
+      update: { role: Role.SUPER_ADMIN, passwordHash: superAdminPasswordHash },
+      create: {
+        email: SUPER_ADMIN_EMAIL,
+        passwordHash: superAdminPasswordHash,
+        firstName: "NOVA",
+        lastName: "Founder",
+        role: Role.SUPER_ADMIN,
+      },
+    });
+
     const mentor = await prisma.user.upsert({
       where: { email: "mentor@steminnovationacademy.org" },
       update: {},
@@ -252,6 +270,9 @@ async function main() {
   );
   if (seedDemoAccounts) {
     console.log("Local demo accounts (password: nova2026):");
+    console.log(
+      `  Super Admin (QA only): ${SUPER_ADMIN_EMAIL} — password: ${SUPER_ADMIN_TEMP_PASSWORD}`,
+    );
     console.log("  Admin:   admin@steminnovationacademy.org");
     console.log("  Mentor:  mentor@steminnovationacademy.org");
     console.log("  Explorer: student@steminnovationacademy.org");

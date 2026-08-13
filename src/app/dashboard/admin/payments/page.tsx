@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { ADMIN_ROLES, auth } from "@/lib/auth";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { PendingPaymentCard } from "@/components/admin/pending-payments";
 import { db } from "@/lib/db";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function AdminPaymentsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (session.user.role !== "ADMIN" && session.user.role !== "SCHOOL_ADMIN") {
+  if (!ADMIN_ROLES.includes(session.user.role)) {
     redirect("/dashboard/student");
   }
 

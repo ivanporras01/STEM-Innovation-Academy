@@ -130,8 +130,7 @@ export async function issueCertificate(
   }
 
   const prefix = resolveCertificatePrefix(course.slug);
-  const catalogSlug = collegeCatalogSlugFromCourseSlug(course.slug) ?? course.slug;
-  const locale = normalizeCertificateLocale(input.locale, course.slug, catalogSlug);
+  const locale = normalizeCertificateLocale();
 
   const code = await generateUniqueCertificateCode(prefix);
   const verificationToken = generateVerificationToken();

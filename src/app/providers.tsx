@@ -4,6 +4,7 @@ import { SessionProvider } from "next-auth/react";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { OrbitHost } from "@/components/orbit/orbit-host";
+import { QaModeMount } from "@/components/qa/qa-mode-mount";
 import { getLocaleFromPath } from "@/lib/locale";
 
 function DocumentLang() {
@@ -21,6 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <DocumentLang />
       {children}
       <OrbitHost />
+      <QaModeMount />
     </SessionProvider>
   );
 }

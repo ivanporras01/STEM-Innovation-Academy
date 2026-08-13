@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import type { Certificate } from "@prisma/client";
-import { isCertificateLocale } from "@/lib/certificates/locale";
+import { resolveCertificateLocale } from "@/lib/certificates/locale";
 import type { AppLocale } from "@/lib/locale";
 
 export type PublicCertificateStatus = "valid" | "revoked" | "replaced" | "not_found";
@@ -51,7 +51,7 @@ function toPublicView(cert: Certificate, baseUrl: string): PublicCertificateView
     status: mapStatus(cert.status),
     issuedBy: "NOVA STEM HUB",
     verificationUrl: `${baseUrl.replace(/\/$/, "")}/verify/${encodeURIComponent(cert.code)}`,
-    locale: isCertificateLocale(cert.locale) ? cert.locale : "en",
+    locale: resolveCertificateLocale(),
   };
 }
 

@@ -4,9 +4,11 @@ export type FinalExamQuestion = {
   options: string[];
   /** Correct option index (server-side only). */
   correctIndex: number;
+  /** Rationale surfaced to QA reviewers in Launch QA Mode. */
+  explanation?: string;
 };
 
-export type PublicFinalExamQuestion = Omit<FinalExamQuestion, "correctIndex">;
+export type PublicFinalExamQuestion = Omit<FinalExamQuestion, "correctIndex" | "explanation">;
 
 /** General NOVA final assessment — applies to any approved course path. */
 export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
@@ -20,18 +22,24 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Focus only on theory with no practice",
     ],
     correctIndex: 1,
+    explanation:
+      "NOVA tracks are employability-first: learners build portfolio evidence, not memorized facts.",
   },
   {
     id: "q2",
     prompt: "Which score is required to pass the final assessment and earn your certificate?",
     options: ["50% or higher", "60% or higher", "80% or higher", "100% only"],
     correctIndex: 2,
+    explanation:
+      "The platform passing threshold is 80% (PASSING_SCORE_PERCENT).",
   },
   {
     id: "q3",
     prompt: "How many attempts do you have for the final assessment?",
     options: ["1 attempt only", "2 attempts", "3 attempts", "Unlimited attempts"],
     correctIndex: 2,
+    explanation:
+      "MAX_ASSESSMENT_ATTEMPTS is 3 attempts per course.",
   },
   {
     id: "q4",
@@ -43,6 +51,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Through a private social media post",
     ],
     correctIndex: 1,
+    explanation:
+      "Every certificate carries a public code checked on /verify.",
   },
   {
     id: "q5",
@@ -54,6 +64,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Retake the exam under a different account",
     ],
     correctIndex: 2,
+    explanation:
+      "Academic integrity: work must represent the learner's own progress.",
   },
   {
     id: "q6",
@@ -65,6 +77,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Projects are only for advanced students",
     ],
     correctIndex: 1,
+    explanation:
+      "Employers hire on demonstrated skills, so projects anchor each track.",
   },
   {
     id: "q7",
@@ -76,6 +90,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "You must pay again before any retry",
     ],
     correctIndex: 1,
+    explanation:
+      "A failed attempt still leaves the remaining attempts of the 3-attempt limit.",
   },
   {
     id: "q8",
@@ -87,6 +103,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Submit a paper application by mail",
     ],
     correctIndex: 0,
+    explanation:
+      "Eligibility requires the curriculum to be completed before the final exam.",
   },
   {
     id: "q9",
@@ -98,6 +116,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Your personal password",
     ],
     correctIndex: 0,
+    explanation:
+      "Certificates are registered with a unique code plus verification token.",
   },
   {
     id: "q10",
@@ -109,6 +129,8 @@ export const FINAL_EXAM_QUESTIONS: FinalExamQuestion[] = [
       "Complete courses without engaging mentors or peers",
     ],
     correctIndex: 1,
+    explanation:
+      "Learn • Build • Innovate • Inspire — iteration applied to real problems.",
   },
 ];
 

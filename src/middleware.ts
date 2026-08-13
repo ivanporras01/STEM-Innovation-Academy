@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
-import { authConfig } from "@/lib/auth.config";
+import { ADMIN_ROLES, authConfig, dashboardRoutes } from "@/lib/auth.config";
 import { NextResponse } from "next/server";
+import { QA_MODE_COOKIE, QA_MODE_COOKIE_VALUE } from "@/lib/qa/constants";
 
 const { auth } = NextAuth(authConfig);
 
@@ -38,21 +39,25 @@ export default auth((req) => {
 
   if (isAuthPage(pathname) && isLoggedIn) {
     const role = req.auth?.user?.role ?? "STUDENT";
-    const dashboardMap: Record<string, string> = {
-      STUDENT: "/dashboard/student",
-      MENTOR: "/dashboard/mentor",
-      PARENT: "/dashboard/student",
-      ADMIN: "/dashboard/admin",
-      SCHOOL_ADMIN: "/dashboard/admin",
-    };
     return NextResponse.redirect(
-      new URL(dashboardMap[role] ?? "/dashboard/student", req.nextUrl.origin)
+      new URL(dashboardRoutes[role] ?? "/dashboard/student", req.nextUrl.origin)
     );
+  }
+
+  // Launch QA Mode: the administration area is unreachable while a SUPER_ADMIN
+  // reviews the platform as a student. Exiting QA Mode restores it.
+  if (
+    isLoggedIn &&
+    req.auth?.user?.role === "SUPER_ADMIN" &&
+    req.cookies.get(QA_MODE_COOKIE)?.value === QA_MODE_COOKIE_VALUE &&
+    (pathname.startsWith("/admin") || pathname.startsWith("/dashboard/admin"))
+  ) {
+    return NextResponse.redirect(new URL("/dashboard/student", req.nextUrl.origin));
   }
 
   if (pathname.startsWith("/admin") && isLoggedIn) {
     const role = req.auth?.user?.role;
-    if (role !== "ADMIN" && role !== "SCHOOL_ADMIN") {
+    if (!role || !ADMIN_ROLES.includes(role)) {
       return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
     }
   }

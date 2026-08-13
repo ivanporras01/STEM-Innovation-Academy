@@ -11,6 +11,7 @@ import { getLocaleFromPath } from "@/lib/locale";
 import { NOVA_SCHOOL, getNavBrandContext } from "@/lib/novahub-brand";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { NovaLogo } from "@/components/ui/nova-logo-mark";
+import { useQaMode } from "@/lib/qa/client-state";
 
 /** Horizontal nav from lg+ — header container is wider so all tabs fit at ~1280px */
 const DESKTOP_NAV = "hidden lg:flex";
@@ -29,7 +30,13 @@ export function Header() {
   const headerNav = getNovaHeaderNav(locale);
   const brand = getNavBrandContext(pathname);
 
-  const dashboardHref = session?.user?.role ? dashboardRoutes[session.user.role] : "/login";
+  const { active: qaModeActive } = useQaMode();
+
+  const roleDashboardHref = session?.user?.role
+    ? dashboardRoutes[session.user.role]
+    : "/login";
+  // In Launch QA Mode the portal link must land on the student dashboard.
+  const dashboardHref = qaModeActive ? "/dashboard/student" : roleDashboardHref;
   const isDashboard = pathname.startsWith("/dashboard");
 
   const closeMobile = () => setMenuOpen(false);

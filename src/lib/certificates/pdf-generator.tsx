@@ -18,6 +18,8 @@ export type CertificatePdfInput = {
   finalScore?: number | null;
   passingScore?: number | null;
   locale?: AppLocale;
+  /** Watermarks the PDF as a Launch QA Mode test certificate. */
+  testCertificate?: boolean;
 };
 
 export function certificatePdfUrl(code: string): string {
@@ -55,6 +57,7 @@ export async function generateCertificatePdfBuffer(
       verificationUrl={verificationUrl}
       qrCodeDataUrl={qrCodeDataUrl}
       locale={input.locale ?? "en"}
+      testCertificate={input.testCertificate ?? false}
     />
   );
 
